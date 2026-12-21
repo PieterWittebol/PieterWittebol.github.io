@@ -44,4 +44,5 @@ pnpm-debug.log*
 .env
 
 # Agent-specific files
-docs/superpowers/
+docs/superpowers/.superpowers/
+.playwright-mcp/
