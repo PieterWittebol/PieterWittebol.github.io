@@ -1,0 +1,26 @@
+---
+import { WHITE_BALL as B } from '../lib/white-ball';
+
+interface Props {
+  /** Prefix for the gradient ids; must be unique on the page. */
+  id: string;
+  class?: string;
+}
+
+const { id, class: className } = Astro.props;
+const sg = B.sphereGradient;
+const hg = B.highlightGradient;
+---
+
+<svg data-white-ball class={className} viewBox={`0 0 ${B.viewBox} ${B.viewBox}`} aria-hidden="true">
+  <defs>
+    <radialGradient id={`${id}-sphere`} cx={sg.cx} cy={sg.cy} r={sg.r}>
+      {sg.stops.map((s) => <stop offset={s.offset} stop-color={s.color} />)}
+    </radialGradient>
+    <radialGradient id={`${id}-hl`} cx={hg.cx} cy={hg.cy} r={hg.r}>
+      {hg.stops.map((s) => <stop offset={s.offset} stop-color={s.color} stop-opacity={s.opacity} />)}
+    </radialGradient>
+  </defs>
+  <circle cx={B.sphere.cx} cy={B.sphere.cy} r={B.sphere.r} fill={`url(#${id}-sphere)`} />
+  <circle cx={B.highlight.cx} cy={B.highlight.cy} r={B.highlight.r} fill={`url(#${id}-hl)`} />
+</svg>
