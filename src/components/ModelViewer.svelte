@@ -20,7 +20,13 @@
   let zoomOut = () => {};
   let toggleSpin = () => { spinning = !spinning; };
 
-  onDestroy(() => { destroyed = true; });
+  // Stops the initial wait-for-size observer if we're destroyed before layout settles
+  let stopSizeWait: (() => void) | null = null;
+
+  onDestroy(() => {
+    destroyed = true;
+    stopSizeWait?.();
+  });
 
   onMount(async () => {
     try {
@@ -31,13 +37,11 @@
       if (container.clientWidth === 0 || container.clientHeight === 0) {
         await new Promise<void>((resolve) => {
           const ro = new ResizeObserver((entries) => {
-            // Component may have been destroyed while we were waiting.
-            if (destroyed) { ro.disconnect(); resolve(); return; }
             if (entries[0].contentRect.width > 0 && entries[0].contentRect.height > 0) {
-              ro.disconnect();
-              resolve();
+              stopSizeWait!();
             }
           });
+          stopSizeWait = () => { ro.disconnect(); stopSizeWait = null; resolve(); };
           ro.observe(container);
         });
       }
@@ -140,12 +144,18 @@
         }
       }
 
+      // Unmounted while the materials were downloading
+      if (destroyed) { controls.dispose(); return; }
+
       const objLoader = new OBJLoader();
       if (materials) objLoader.setMaterials(materials);
 
       const object = await new Promise<THREE.Group>((resolve, reject) =>
         objLoader.load(src, resolve, undefined, reject)
       );
+
+      // Unmounted while the model was downloading
+      if (destroyed) { controls.dispose(); return; }
 
       // Correct axis convention: Fusion 360 exports Z-up, Three.js is Y-up
       if (upAxis === 'Z') {
