@@ -69,8 +69,8 @@
   }
 }
 
-/* Prose colours. Unlayered on purpose: the typography plugin sets these
-   variables in the utilities layer, which beats @layer components. */
+/* Prose colours and link underline. Unlayered on purpose: the typography
+   plugin's rules live in the utilities layer, which beats @layer components. */
 .prose {
   --tw-prose-body: var(--color-ink);
   --tw-prose-headings: var(--color-ink);
@@ -82,20 +82,28 @@
   --tw-prose-counters: var(--color-ink-faint);
   --tw-prose-bullets: var(--color-ink-faint);
   --tw-prose-hr: var(--color-line);
+  --tw-prose-lead: var(--color-ink-muted);
+  --tw-prose-code: var(--color-ink);
+  --tw-prose-kbd: var(--color-ink);
+  --tw-prose-kbd-shadows: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --tw-prose-pre-code: var(--color-ink);
+  --tw-prose-pre-bg: var(--color-raised);
+  --tw-prose-th-borders: var(--color-line);
+  --tw-prose-td-borders: var(--color-line);
+}
+
+.prose a {
+  text-decoration-color: var(--color-accent-900);
+  text-underline-offset: 2px;
+  transition: text-decoration-color 0.2s;
+}
+
+.prose a:hover {
+  text-decoration-color: var(--color-accent-300);
 }
 
 /* Prose overrides for markdown content */
 @layer components {
-  .prose a {
-    text-decoration-color: var(--color-accent-900);
-    text-underline-offset: 2px;
-    transition: text-decoration-color 0.2s;
-  }
-
-  .prose a:hover {
-    text-decoration-color: var(--color-accent-300);
-  }
-
   .prose img {
     @apply rounded-lg;
   }

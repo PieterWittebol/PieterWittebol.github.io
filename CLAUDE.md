@@ -42,7 +42,7 @@ Key components:
 
 Tailwind CSS 4 is configured via the Vite plugin (no `tailwind.config.js`). Global styles and theme customizations are in `src/styles/`. The `@tailwindcss/typography` plugin styles Markdown-rendered content.
 
-The site is dark-only. Colours come from semantic tokens in the `@theme` block of `src/styles/global.css` (`surface`, `raised`, `raised-2`, `line`, `ink`, `ink-muted`, `ink-faint`) plus the `accent` (burgundy) and `amber` scales. Use `bg-surface`, `text-ink` and so on, not raw `gray-*` or white classes. The burgundy header bar and the white-ball logo are fixed brand elements. Prose colour variables live outside `@layer` on purpose, because the typography plugin would otherwise override them.
+The site is dark-only. Colours come from semantic tokens in the `@theme` block of `src/styles/global.css` (`surface`, `raised`, `raised-2`, `line`, `ink`, `ink-muted`, `ink-faint`) plus the `accent` (burgundy) and `amber` scales. Use `bg-surface`, `text-ink` and so on, not raw `gray-*` or white classes. The burgundy header bar and the white-ball logo are fixed brand elements. Prose colour variables and the `.prose a` rules live outside `@layer` on purpose, because the typography plugin would otherwise override them.
 
 ### Image Handling
 
