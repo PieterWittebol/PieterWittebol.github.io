@@ -1,0 +1,52 @@
+---
+import type { ImageMetadata } from 'astro';
+import JournalPhoto from './JournalPhoto.astro';
+import type { Chapter } from '../lib/journal';
+
+export interface ChapterPhoto {
+  id: string;
+  date: Date;
+  country?: string;
+  image: ImageMetadata;
+  title: string;
+  location?: string;
+  camera?: string;
+  tags: string[];
+  full: { src: string; width: number; height: number };
+}
+
+interface Props {
+  chapter: Chapter<ChapterPhoto>;
+  /** First chapter on the page: its lead photo loads eagerly. */
+  first: boolean;
+}
+
+const { chapter, first } = Astro.props;
+const n = chapter.photos.length;
+---
+
+<section id={chapter.slug} data-chapter={chapter.slug} class="scroll-mt-32 lg:scroll-mt-24">
+  <header data-reveal="up" class="mb-5">
+    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent-400">{chapter.label}</p>
+    <h2 class="mt-1 text-2xl sm:text-3xl font-bold text-ink">{chapter.title}</h2>
+    <p class="mt-1 text-sm text-ink-muted">
+      {chapter.span} · <span data-chapter-count={chapter.slug}>{n}</span> <span data-chapter-noun={chapter.slug}>{n === 1 ? 'photo' : 'photos'}</span>
+    </p>
+  </header>
+  <div class="journal-grid">
+    {chapter.photos.map((photo, i) => (
+      <JournalPhoto
+        image={photo.image}
+        title={photo.title}
+        location={photo.location}
+        camera={photo.camera}
+        tags={photo.tags}
+        fullSrc={photo.full.src}
+        fullWidth={photo.full.width}
+        fullHeight={photo.full.height}
+        lead={i === 0}
+        eager={first && i === 0}
+      />
+    ))}
+  </div>
+</section>

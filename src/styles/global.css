@@ -191,6 +191,33 @@
     width: 100%;
   }
 
+  /* Photography journal: justified rows, so photos keep their own shape (no cropping) */
+  .journal-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    --row-h: 140px;
+  }
+  @media (min-width: 640px) {
+    .journal-grid {
+      --row-h: 220px;
+    }
+  }
+  .journal-grid > [data-photo] {
+    flex: var(--ar) var(--ar) calc(var(--ar) * var(--row-h));
+    min-width: 0;
+  }
+  .journal-grid > [data-photo][data-lead] {
+    flex: 0 0 100%;
+  }
+  .journal-grid > [data-photo][data-filtered-out] {
+    display: none;
+  }
+  .journal-grid::after {
+    content: '';
+    flex-grow: 1000000000;
+  }
+
   /* Scroll-triggered reveal */
   .reveal {
     opacity: 0;
