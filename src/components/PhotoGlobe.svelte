@@ -6,6 +6,9 @@
   let container: HTMLDivElement;
   let globe: any;
   let rotationTimer: ReturnType<typeof setTimeout>;
+  let destroyed = false;
+  // Svelte ignores a cleanup returned from an async onMount, so teardown lives here
+  let cleanup: (() => void) | null = null;
 
   // Map from plain English country name → ISO 3166-1 alpha-2 code.
   // Covers all officially assigned ISO 3166-1 alpha-2 codes (249 entries).
@@ -310,11 +313,11 @@
 
   onMount(async () => {
     const { default: Globe } = await import('globe.gl');
+    if (destroyed) return;
 
-    const geoRes = await fetch(
-      'https://raw.githubusercontent.com/vasturiano/react-globe.gl/master/example/datasets/ne_110m_admin_0_countries.geojson'
-    );
+    const geoRes = await fetch('/data/ne_110m_admin_0_countries.geojson');
     const geoData = await geoRes.json();
+    if (destroyed) return;
 
     globe = Globe()(container)
       .width(container.clientWidth)
@@ -371,7 +374,7 @@
     });
     ro.observe(container);
 
-    return () => {
+    cleanup = () => {
       ro.disconnect();
       container.removeEventListener('pointerdown', onPointerDown);
       container.removeEventListener('pointerup', onPointerUp);
@@ -379,6 +382,8 @@
   });
 
   onDestroy(() => {
+    destroyed = true;
+    cleanup?.();
     clearTimeout(rotationTimer);
     try { globe?._destructor(); } catch (_) {}
   });

@@ -11,6 +11,8 @@
   let animationId: number;
   let renderer: import('three').WebGLRenderer | null = null;
   let destroyed = false;
+  // Svelte ignores a cleanup returned from an async onMount, so teardown lives here
+  let cleanup: (() => void) | null = null;
 
   // Actions wired up after Three.js initialises
   let resetView = () => {};
@@ -248,11 +250,10 @@
       };
       animate();
 
-      return () => {
+      cleanup = () => {
         clearTimeout(resumeTimer);
         resizeObserver.disconnect();
-        cancelAnimationFrame(animationId);
-        renderer!.dispose();
+        controls.dispose();
       };
     } catch (e) {
       console.error('[ModelViewer]', e);
@@ -262,6 +263,7 @@
   });
 
   onDestroy(() => {
+    cleanup?.();
     if (animationId) cancelAnimationFrame(animationId);
     if (renderer) renderer.dispose();
   });
