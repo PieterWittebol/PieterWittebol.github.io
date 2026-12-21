@@ -28,7 +28,7 @@ const n = chapter.photos.length;
 <section id={chapter.slug} data-chapter={chapter.slug} class="scroll-mt-32 lg:scroll-mt-24">
   <header data-reveal="up" class="mb-5">
     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent-400">{chapter.label}</p>
-    <h2 class="mt-1 text-2xl sm:text-3xl font-bold text-ink">{chapter.title}</h2>
+    <h2 data-chapter-heading tabindex="-1" class="mt-1 text-2xl sm:text-3xl font-bold text-ink focus:outline-none">{chapter.title}</h2>
     <p class="mt-1 text-sm text-ink-muted">
       {chapter.span} · <span data-chapter-count={chapter.slug}>{n}</span> <span data-chapter-noun={chapter.slug}>{n === 1 ? 'photo' : 'photos'}</span>
     </p>

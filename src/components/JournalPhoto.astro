@@ -26,9 +26,12 @@ const caption = [
   tags.length > 0 ? `<br><small>${tags.join(', ')}</small>` : '',
 ].join('');
 const ratio = image.width / image.height;
+// Both kept on the figure: the tag filter can promote any photo to lead (src/scripts/journal.ts)
+const SIZES_LEAD = '(min-width: 1024px) 900px, 100vw';
+const SIZES_TILE = '(min-width: 640px) 400px, 50vw';
 ---
 
-<figure data-photo data-tags={tags.join(',')} data-lead={lead ? '' : undefined} style={`--ar: ${ratio.toFixed(4)}`} class="group m-0">
+<figure data-photo data-tags={tags.join(',')} data-sizes-lead={SIZES_LEAD} data-sizes-tile={SIZES_TILE} data-lead={lead ? '' : undefined} style={`--ar: ${ratio.toFixed(4)}`} class="group m-0">
   <a
     href={fullSrc}
     data-pswp-width={fullWidth}
@@ -41,8 +44,8 @@ const ratio = image.width / image.height;
       src={image}
       alt={title}
       width={lead ? 1600 : 800}
-      widths={lead ? [800, 1200, 1600] : [400, 800]}
-      sizes={lead ? '(min-width: 1024px) 900px, 100vw' : '(min-width: 640px) 400px, 50vw'}
+      widths={[400, 800, 1200, 1600]}
+      sizes={lead ? SIZES_LEAD : SIZES_TILE}
       format="webp"
       quality={85}
       class:list={['block w-full h-auto transition-transform duration-700 group-hover:scale-[1.02]']}

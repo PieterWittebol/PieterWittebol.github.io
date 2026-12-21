@@ -137,8 +137,14 @@
     const { moved, slug } = drag;
     drag = null;
     if (moved) return returnWhenIdle();
+    const jumps = !!slug && counts[slug] > 0 && slug !== current;
     if (slug && counts[slug] > 0) {
       document.dispatchEvent(new CustomEvent(JOURNAL_GOTO, { detail: { chapter: slug } }));
+    }
+    // The press cancelled any turn in progress; finish it unless a jump starts a new one
+    if (!jumps) {
+      const c = centroidOf(current);
+      if (c) rotateTo(c);
     }
   }
 

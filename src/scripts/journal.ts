@@ -94,6 +94,7 @@ function init() {
     history.replaceState(history.state, '', `#${slug}`);
     document.dispatchEvent(new CustomEvent(JOURNAL_CLOSE_PANEL));
     target.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+    target.querySelector<HTMLElement>('[data-chapter-heading]')?.focus({ preventScroll: true });
   }
 
   function applyFilter() {
@@ -108,6 +109,12 @@ function init() {
       const visible = visiblePhotos(chapter);
       chapter.querySelectorAll('[data-lead]').forEach((el) => el.removeAttribute('data-lead'));
       visible[0]?.setAttribute('data-lead', '');
+      // A photo promoted to lead is shown much larger: let the browser pick a bigger source
+      for (const photo of chapter.querySelectorAll<HTMLElement>('[data-photo]')) {
+        const img = photo.querySelector('img');
+        const sizes = photo.hasAttribute('data-lead') ? photo.dataset.sizesLead : photo.dataset.sizesTile;
+        if (img && sizes && img.sizes !== sizes) img.sizes = sizes;
+      }
       chapter.hidden = visible.length === 0;
       visible.forEach((p) => (p.dataset.tags ?? '').split(',').filter(Boolean).forEach((t) => compatible.add(t)));
       document.querySelectorAll(`[data-chapter-count="${slug}"]`).forEach((el) => (el.textContent = String(visible.length)));
@@ -131,10 +138,22 @@ function init() {
     else emit();
   }
 
-  // Initial current: a valid deep link, else the first chapter
-  const hashSlug = decodeURIComponent(location.hash.slice(1));
+  // Initial current: a valid deep link, else the first chapter. Once the browser has
+  // restored or applied the scroll position, the hash only stays authoritative if its
+  // chapter is actually on screen (a stale #hash after Back/reload must not win).
+  let hashSlug = '';
+  try {
+    hashSlug = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    hashSlug = location.hash.slice(1);
+  }
   const fromHash = chapters.find((c) => slugOf(c) === hashSlug && !c.hidden);
   setCurrent(fromHash ? hashSlug : visibleChapters()[0] ? slugOf(visibleChapters()[0]) : null, true);
+  const settle = requestAnimationFrame(() => {
+    const box = fromHash?.getBoundingClientRect();
+    if (!box || box.top >= innerHeight || box.bottom <= 0) syncFromScroll();
+  });
+  signal.addEventListener('abort', () => cancelAnimationFrame(settle));
 
   addEventListener(
     'scroll',
@@ -146,6 +165,7 @@ function init() {
   signal.addEventListener('abort', () => {
     cancelAnimationFrame(frame);
     clearTimeout(navTimer);
+    root.inert = false;
   });
 
   for (const chip of chips) chip.addEventListener('click', () => goto(chip.dataset.chip!), { signal });
@@ -182,7 +202,10 @@ function init() {
     aside.toggleAttribute('data-open', open);
     bar.setAttribute('aria-expanded', String(open));
     chevron?.classList.toggle('rotate-180', open);
-    if (!open && refocus) bar.focus();
+    // While the panel covers the page, keep keyboard focus inside it
+    root!.inert = open;
+    if (open) (chips.find((c) => c.dataset.chip === current && !c.disabled) ?? chips.find((c) => !c.disabled))?.focus();
+    else if (refocus) bar.focus();
   }
   bar?.addEventListener('click', () => setPanel(bar.getAttribute('aria-expanded') !== 'true'), { signal });
   document.addEventListener(JOURNAL_CLOSE_PANEL, () => setPanel(false), { signal });
