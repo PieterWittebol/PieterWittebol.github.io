@@ -22,7 +22,7 @@ if (entry) {
 
 <Layout title="About Me" description={entry ? `About ${name} — ${title.toLowerCase()}, photographer, and woodworker.` : 'About me'}>
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-    <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-10 animate-fade-in">
+    <h1 class="text-3xl sm:text-4xl font-bold text-ink mb-10 animate-fade-in">
       About Me
     </h1>
 
@@ -30,38 +30,38 @@ if (entry) {
       <>
         <!-- Intro -->
         <section class="mb-12">
-          <h2 class="text-2xl font-bold text-gray-900 mb-2 animate-fade-in">
+          <h2 class="text-2xl font-bold text-ink mb-2 animate-fade-in">
             {name}
           </h2>
-          <p class="text-lg text-gray-500 mb-6 animate-fade-in delay-100">
+          <p class="text-lg text-ink-faint mb-6 animate-fade-in delay-100">
             {title}
           </p>
-          <div class="prose max-w-none text-gray-700 animate-slide-up delay-200">
+          <div class="prose max-w-none text-ink-muted animate-slide-up delay-200">
             <Content />
           </div>
         </section>
 
         <div class="grid gap-12 lg:grid-cols-[1fr_280px]">
           <!-- Main column -->
-          <div class="space-y-10 bg-white rounded-xl p-6 sm:p-8 shadow-md border border-gray-200">
+          <div class="space-y-10 bg-raised rounded-xl p-6 sm:p-8 shadow-md border border-line">
             <!-- Experience -->
             <section>
-              <h2 class="text-xl font-bold text-gray-800 mb-6 border-b border-gray-200 pb-2" data-reveal="left">
+              <h2 class="text-xl font-bold text-ink mb-6 border-b border-line pb-2" data-reveal="left">
                 Experience
               </h2>
               <div class="space-y-6" data-reveal-group>
                 {experience.map(({ role, company, period, description, assignments }) => (
                   <div>
-                    <h3 class="font-bold text-gray-900">{role}</h3>
-                    <p class="text-sm text-gray-400 mb-1">{company} &middot; {period}</p>
-                    {description && <p class="text-gray-700 text-sm">{description}</p>}
+                    <h3 class="font-bold text-ink">{role}</h3>
+                    <p class="text-sm text-ink-faint mb-1">{company} &middot; {period}</p>
+                    {description && <p class="text-ink-muted text-sm">{description}</p>}
                     {assignments.length > 0 && (
-                      <div class="ml-4 mt-3 space-y-4 border-l-2 border-amber-200 pl-4">
+                      <div class="ml-4 mt-3 space-y-4 border-l-2 border-accent-900 pl-4">
                         {assignments.map((a) => (
                           <div>
-                            <h4 class="font-bold text-gray-800 text-sm">{a.role}</h4>
-                            <p class="text-xs text-gray-400 mb-1">{a.company} &middot; {a.period}</p>
-                            {a.description && <p class="text-gray-700 text-xs">{a.description}</p>}
+                            <h4 class="font-bold text-ink text-sm">{a.role}</h4>
+                            <p class="text-xs text-ink-faint mb-1">{a.company} &middot; {a.period}</p>
+                            {a.description && <p class="text-ink-muted text-xs">{a.description}</p>}
                           </div>
                         ))}
                       </div>
@@ -73,14 +73,14 @@ if (entry) {
 
             <!-- Education -->
             <section>
-              <h2 class="text-xl font-bold text-gray-800 mb-6 border-b border-gray-200 pb-2" data-reveal="left">
+              <h2 class="text-xl font-bold text-ink mb-6 border-b border-line pb-2" data-reveal="left">
                 Education
               </h2>
               <div class="space-y-4">
                 {education.map(({ degree, institution, period }) => (
                   <div>
-                    <h3 class="font-bold text-gray-900">{degree}</h3>
-                    <p class="text-sm text-gray-400">{institution} &middot; {period}</p>
+                    <h3 class="font-bold text-ink">{degree}</h3>
+                    <p class="text-sm text-ink-faint">{institution} &middot; {period}</p>
                   </div>
                 ))}
               </div>
@@ -88,13 +88,13 @@ if (entry) {
           </div>
 
           <!-- Sidebar -->
-          <aside class="space-y-8 bg-white rounded-xl p-6 shadow-md border border-gray-200 h-fit">
+          <aside class="space-y-8 bg-raised rounded-xl p-6 shadow-md border border-line h-fit">
             <!-- Certifications -->
             <section>
-              <h2 class="text-xl font-bold text-gray-800 mb-4 border-b border-gray-200 pb-2" data-reveal="left">
+              <h2 class="text-xl font-bold text-ink mb-4 border-b border-line pb-2" data-reveal="left">
                 Certifications
               </h2>
-              <ul class="space-y-1.5 text-sm text-gray-700">
+              <ul class="space-y-1.5 text-sm text-ink-muted">
                 {certifications.map((cert) => (
                   <li>{cert}</li>
                 ))}
@@ -103,12 +103,12 @@ if (entry) {
 
             <!-- Skills -->
             <section>
-              <h2 class="text-xl font-bold text-gray-800 mb-4 border-b border-gray-200 pb-2" data-reveal="left">
+              <h2 class="text-xl font-bold text-ink mb-4 border-b border-line pb-2" data-reveal="left">
                 Skills
               </h2>
               <div class="flex flex-wrap gap-2">
                 {skills.map((skill) => (
-                  <span class="px-3 py-1 text-xs font-medium bg-amber-50 text-amber-800 rounded-full">
+                  <span class="px-3 py-1 text-xs font-medium bg-raised-2 text-amber-300 rounded-full">
                     {skill}
                   </span>
                 ))}
@@ -117,15 +117,15 @@ if (entry) {
 
             <!-- Languages -->
             <section>
-              <h2 class="text-xl font-bold text-gray-800 mb-4 border-b border-gray-200 pb-2" data-reveal="left">
+              <h2 class="text-xl font-bold text-ink mb-4 border-b border-line pb-2" data-reveal="left">
                 Languages
               </h2>
-              <ul class="space-y-1 text-sm text-gray-700">
+              <ul class="space-y-1 text-sm text-ink-muted">
                 {languages.map(({ name, level }) => (
                   <li>
                     <span class="font-medium">{name}</span>
-                    <span class="text-gray-300"> — </span>
-                    <span class="text-gray-500">{level}</span>
+                    <span class="text-ink-faint"> — </span>
+                    <span class="text-ink-faint">{level}</span>
                   </li>
                 ))}
               </ul>
@@ -135,8 +135,8 @@ if (entry) {
       </>
     ) : (
       <div class="text-center py-24 animate-fade-in">
-        <p class="text-2xl font-bold text-gray-300">Nothing here ... yet</p>
-        <p class="text-sm text-gray-400 mt-2">Check back soon to learn more about me.</p>
+        <p class="text-2xl font-bold text-ink-faint">Nothing here ... yet</p>
+        <p class="text-sm text-ink-faint mt-2">Check back soon to learn more about me.</p>
       </div>
     )}
   </div>
