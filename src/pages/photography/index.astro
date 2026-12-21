@@ -36,17 +36,17 @@ for (const photo of photosWithFull) {
 <Layout title="Photography" description="A portfolio of moments captured through the lens.">
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
     <div class="flex items-baseline justify-between mb-10" data-reveal="left">
-      <h1 class="text-3xl sm:text-4xl font-bold text-gray-900">
+      <h1 class="text-3xl sm:text-4xl font-bold text-ink">
         Photography
       </h1>
     </div>
 
     <div class="mb-10">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-sm text-gray-400">Explore by location — click a country to filter</span>
+        <span class="text-sm text-ink-faint">Explore by location — click a country to filter</span>
         <button
           id="globe-toggle"
-          class="flex items-center text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+          class="flex items-center text-ink-faint hover:text-ink transition-colors cursor-pointer"
           aria-expanded="true"
           aria-controls="globe-panel"
           aria-label="Toggle globe panel"
@@ -68,18 +68,18 @@ for (const photo of photosWithFull) {
         <div class="flex items-center gap-3">
           <button
             id="filter-toggle"
-            class="flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors cursor-pointer"
+            class="flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-raised-2 text-ink-muted hover:bg-line transition-colors cursor-pointer"
             aria-expanded="false"
           >
             Filter
-            <span id="filter-count" class="hidden items-center justify-center bg-gray-900 text-white text-xs rounded-full w-5 h-5 leading-none">0</span>
+            <span id="filter-count" class="hidden items-center justify-center bg-accent-700 text-white text-xs rounded-full w-5 h-5 leading-none">0</span>
             <svg id="filter-chevron" class="w-3.5 h-3.5 transition-transform duration-300" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="2,4 6,8 10,4" />
             </svg>
           </button>
           <button
             id="filter-clear"
-            class="hidden text-sm text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+            class="hidden text-sm text-ink-faint hover:text-ink transition-colors cursor-pointer"
           >
             Clear
           </button>
@@ -91,7 +91,7 @@ for (const photo of photosWithFull) {
               <button
                 data-tag={tag}
                 data-panel-tag
-                class="tag-filter px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors cursor-pointer"
+                class="tag-filter px-3 py-1 rounded-full text-sm bg-raised-2 text-ink-muted hover:bg-line transition-colors cursor-pointer"
               >
                 {tag}
               </button>
@@ -122,8 +122,8 @@ for (const photo of photosWithFull) {
       </div>
     ) : (
       <div class="text-center py-24 animate-fade-in">
-        <p class="text-2xl font-bold text-gray-300">Nothing here ... yet</p>
-        <p class="text-sm text-gray-400 mt-2">Check back soon for new photos.</p>
+        <p class="text-2xl font-bold text-ink-faint">Nothing here ... yet</p>
+        <p class="text-sm text-ink-faint mt-2">Check back soon for new photos.</p>
       </div>
     )}
   </div>
@@ -164,7 +164,7 @@ for (const photo of photosWithFull) {
         appendTo: 'root',
         html: '',
         onInit: (el) => {
-          el.style.cssText = `position:absolute;bottom:0;left:0;right:0;height:${captionHeight}px;padding:10px 24px;background:#111827;color:#fff;text-align:center;font-size:14px;line-height:1.5;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;`;
+          el.style.cssText = `position:absolute;bottom:0;left:0;right:0;height:${captionHeight}px;padding:10px 24px;background:#1d1916;color:#ece7e1;text-align:center;font-size:14px;line-height:1.5;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;`;
           lightbox.pswp!.on('change', () => {
             const slide = lightbox.pswp!.currSlide;
             const caption = slide?.data?.element?.getAttribute('data-caption') ?? '';
@@ -332,8 +332,8 @@ for (const photo of photosWithFull) {
 
     function setTagActive(tag: string, active: boolean) {
       document.querySelectorAll<HTMLElement>(`[data-tag="${tag}"]`).forEach((el) => {
-        if (active) el.classList.add('!bg-gray-900', '!text-white');
-        else el.classList.remove('!bg-gray-900', '!text-white');
+        if (active) el.classList.add('!bg-accent-950', '!text-white');
+        else el.classList.remove('!bg-accent-950', '!text-white');
       });
     }
 
@@ -345,13 +345,13 @@ for (const photo of photosWithFull) {
           pill.classList.remove('hidden');
           pill.innerHTML = '';
           const span = document.createElement('span');
-          span.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-700';
+          span.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-raised-2 text-ink';
           const label = document.createElement('span');
           label.textContent = 'Showing: ';
           const strong = document.createElement('strong');
           strong.textContent = country;
           const pillClearBtn = document.createElement('button');
-          pillClearBtn.className = 'ml-1 text-gray-400 hover:text-gray-700 cursor-pointer leading-none';
+          pillClearBtn.className = 'ml-1 text-ink-faint hover:text-ink cursor-pointer leading-none';
           pillClearBtn.setAttribute('aria-label', 'Clear country filter');
           pillClearBtn.textContent = '×';
           pillClearBtn.addEventListener('click', () => setCountry(null));
