@@ -18,6 +18,35 @@ const bgImages = await Promise.all(
 <Layout title="Home" description="Personal website of Pieter Wittebol — systems engineer, photographer, and woodworker.">
   <!-- Hero -->
   <section id="hero" class="relative overflow-hidden bg-gray-900 min-h-[calc(100dvh-4rem)] flex flex-col">
+    {bgImages.length > 0 && (
+      <>
+        <img
+          id="hero-bg"
+          alt=""
+          data-srcs={JSON.stringify(bgImages)}
+          fetchpriority="high"
+          decoding="async"
+          class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700"
+        />
+        <!-- Pick the photo while the HTML is still parsing, so its download starts immediately.
+             data-astro-rerun: also re-run after client-side (view transition) navigation. -->
+        <script is:inline data-astro-rerun>
+          (() => {
+            const img = document.getElementById('hero-bg');
+            if (!img) return;
+            const srcs = JSON.parse(img.dataset.srcs || '[]');
+            if (!srcs.length) return;
+            const show = () => img.classList.remove('opacity-0');
+            img.addEventListener('load', show, { once: true });
+            img.src = srcs[Math.floor(Math.random() * srcs.length)];
+            if (img.complete && img.naturalWidth > 0) show();
+          })();
+        </script>
+        <noscript>
+          <img src={bgImages[0]} alt="" class="absolute inset-0 w-full h-full object-cover" />
+        </noscript>
+      </>
+    )}
     <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-black/55"></div>
 
     <!-- Title / tagline -->
@@ -100,16 +129,3 @@ const bgImages = await Promise.all(
     </div>
   </section>
 </Layout>
-
-<script is:inline define:vars={{ bgImages }}>
-  function applyHeroBg() {
-    const hero = document.getElementById('hero');
-    if (!hero || bgImages.length === 0) return;
-    const src = bgImages[Math.floor(Math.random() * bgImages.length)];
-    hero.style.backgroundImage = `url(${src})`;
-    hero.style.backgroundSize = 'cover';
-    hero.style.backgroundPosition = 'center';
-  }
-
-  document.addEventListener('astro:page-load', applyHeroBg);
-</script>
