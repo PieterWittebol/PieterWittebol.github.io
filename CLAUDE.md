@@ -33,9 +33,10 @@ Content lives in `src/content/` as Markdown files. Schemas are defined in `src/c
 `src/components/` contains reusable Astro and Svelte components. Svelte is used for interactive elements. Static layout/UI pieces are Astro components.
 
 Key components:
-- `PhotoGlobe.svelte` — interactive 3D globe (globe.gl + Three.js) showing countries with photos; emits `country-select` custom events for filtering; must use `client:only="svelte"` (WebGL requires browser)
+- `JournalGlobe.svelte` — the Photography globe: an SVG globe (d3-geo orthographic) drawn as the logo's white ball. Server-rendered already turned to the first chapter, hydrated with `client:load`. It talks to `src/scripts/journal.ts` only through `journal:*` document events (contract in `src/lib/journal.ts`)
+- `Chapter.astro` / `JournalPhoto.astro` — one country chapter of the Photography travel journal, and one photo in it (justified rows, no cropping)
+- `WhiteBall.astro` — the white-ball logo drawing; its gradient comes from `src/lib/white-ball.ts`, which the globe shares
 - `ModelViewer.svelte` — 3D model viewer for woodworking projects
-- `PhotoEntry.astro` — single photo entry in the gallery
 - `Nav.svelte` — mobile hamburger navigation
 
 ### Styling
@@ -51,6 +52,6 @@ Sharp handles image optimization at build time. PhotoSwipe 5 provides the lightb
 ### Gotchas
 
 - **Hero background rotation** — the landing page randomly picks a photo to use as the hero background. Only photos with `background: true` in their frontmatter are eligible. Photos without this flag never appear in the hero.
-- **Globe country filter** — the `country` field on photography entries powers the PhotoGlobe. Entries without a `country` field won't appear on the globe but still show in the gallery.
-- **PhotoGlobe WebGL** — always use `client:only="svelte"` for `PhotoGlobe`. Using `client:visible` or `client:load` will attempt SSR and fail because WebGL is not available server-side.
-- **globe.gl destructor** — call `globe.value?._destructor()` in a Svelte `onDestroy` to release the WebGL context when the component unmounts. Omitting this leaks GPU memory.
+- **Journal chapters** — the `country` field on photography entries groups photos into chapters (newest chapter first) and places them on the globe. Entries without a `country` go in a final "Elsewhere" chapter with no globe spot. Chapters are deep-linkable as `/photography#<slug>` (e.g. `#south-africa`).
+- **Globe country names** — names resolve via `COUNTRY_ISO` in `src/lib/countries.ts`, then via Natural Earth names. A name that resolves to nothing logs `[journal] country not on globe` during the build; its chapter still appears.
+- **Globe data** — `src/data/globe.json` is generated. Regenerate it with `node scripts/build-globe-data.mjs` (needs network once, for the 50m source of small-country dots).
