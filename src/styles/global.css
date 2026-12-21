@@ -210,6 +210,16 @@
   .journal-grid > [data-photo][data-lead] {
     flex: 0 0 100%;
   }
+  /* The lead's frame is sized from its aspect ratio, so the layout is stable before the
+     image loads (deep links land in the right place) and photos promoted to lead by the
+     tag filter get the same treatment. */
+  .journal-grid > [data-photo][data-lead] > a {
+    width: min(100%, calc(min(70vh, 640px) * var(--ar)));
+    margin-inline: auto;
+  }
+  .journal-grid > [data-photo][data-lead] > figcaption {
+    text-align: center;
+  }
   .journal-grid > [data-photo][data-filtered-out] {
     display: none;
   }

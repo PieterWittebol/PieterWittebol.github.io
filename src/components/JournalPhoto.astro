@@ -35,22 +35,23 @@ const ratio = image.width / image.height;
     data-pswp-height={fullHeight}
     data-cropped="false"
     data-caption={caption}
-    class:list={[lead ? 'mx-auto w-fit max-w-full' : '', 'block overflow-hidden rounded-md bg-raised cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface']}
+    class:list={['block overflow-hidden rounded-md bg-raised cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface']}
   >
     <Image
       src={image}
       alt={title}
+      width={lead ? 1600 : 800}
       widths={lead ? [800, 1200, 1600] : [400, 800]}
       sizes={lead ? '(min-width: 1024px) 900px, 100vw' : '(min-width: 640px) 400px, 50vw'}
       format="webp"
       quality={85}
-      class:list={[lead ? 'w-auto max-w-full max-h-[min(70vh,640px)]' : 'w-full', 'block h-auto transition-transform duration-700 group-hover:scale-[1.02]']}
+      class:list={['block w-full h-auto transition-transform duration-700 group-hover:scale-[1.02]']}
       loading={eager ? 'eager' : 'lazy'}
       fetchpriority={eager ? 'high' : undefined}
       decoding="async"
     />
   </a>
-  <figcaption class:list={['mt-1.5 px-0.5 text-sm leading-snug', lead && 'text-center']}>
+  <figcaption class="mt-1.5 px-0.5 text-sm leading-snug">
     <span class="block truncate text-ink">{title}</span>
     <span class="block truncate text-xs text-ink-faint">{location ?? '\u00a0'}</span>
   </figcaption>

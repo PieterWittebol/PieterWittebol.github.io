@@ -69,6 +69,32 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
           </button>
         ))}
       </div>
+      {allTags.length > 0 && (
+        <details id="tag-filter" class="group/filter mt-6">
+          <summary class="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            Filter by tag
+            <span data-filter-count hidden class="inline-flex items-center justify-center bg-accent-700 text-white text-xs rounded-full w-5 h-5 leading-none">0</span>
+            <svg class="w-3.5 h-3.5 transition-transform duration-300 group-open/filter:rotate-180" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="2,4 6,8 10,4" />
+            </svg>
+          </summary>
+          <div class="pt-3 flex flex-wrap items-center gap-1.5">
+            {allTags.map((tag) => (
+              <button
+                type="button"
+                data-tag={tag}
+                aria-pressed="false"
+                class="px-2.5 py-0.5 rounded-full text-xs bg-raised-2 text-ink-muted hover:text-ink aria-pressed:bg-accent-950 aria-pressed:text-white transition-colors cursor-pointer"
+              >
+                {tag}
+              </button>
+            ))}
+            <button id="filter-clear" type="button" hidden class="ml-1 text-xs text-ink-faint hover:text-ink underline underline-offset-2 cursor-pointer">
+              Clear
+            </button>
+          </div>
+        </details>
+      )}
     </aside>
 
     {chapters.length > 0 ? (
@@ -86,4 +112,5 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 <script>
   import '../../scripts/journal-lightbox';
+  import '../../scripts/journal';
 </script>
