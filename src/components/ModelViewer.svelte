@@ -63,7 +63,7 @@
 
       // Scene
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xf5f2ed);
+      scene.background = new THREE.Color(0x14110f);
 
       // Camera
       const camera = new THREE.PerspectiveCamera(45, width / height, 0.01, 100000);
@@ -279,22 +279,22 @@
   });
 </script>
 
-<div class="relative w-full aspect-video rounded-lg overflow-hidden border border-gray-200 shadow-md">
+<div class="relative w-full aspect-video rounded-lg overflow-hidden border border-line shadow-md">
   <!-- Three.js mounts its canvas here -->
   <div bind:this={container} class="w-full h-full"></div>
 
   <!-- Loading overlay -->
   {#if loading && !error}
-    <div class="absolute inset-0 flex flex-col items-center justify-center bg-[#f5f2ed]">
-      <div class="w-9 h-9 rounded-full border-2 border-gray-200 border-t-amber-500 animate-spin mb-3"></div>
-      <p class="text-sm text-gray-400 tracking-wide">Loading model…</p>
+    <div class="absolute inset-0 flex flex-col items-center justify-center bg-surface">
+      <div class="w-9 h-9 rounded-full border-2 border-line border-t-amber-500 animate-spin mb-3"></div>
+      <p class="text-sm text-ink-faint tracking-wide">Loading model…</p>
     </div>
   {/if}
 
   <!-- Error state -->
   {#if error}
-    <div class="absolute inset-0 flex items-center justify-center bg-[#f5f2ed]">
-      <p class="text-sm text-gray-400">{error}</p>
+    <div class="absolute inset-0 flex items-center justify-center bg-surface">
+      <p class="text-sm text-ink-faint">{error}</p>
     </div>
   {/if}
 
@@ -305,7 +305,7 @@
       <button
         onclick={zoomIn}
         title="Zoom in"
-        class="w-8 h-8 flex items-center justify-center rounded bg-white/80 border border-gray-200 text-gray-500 hover:text-amber-700 hover:border-amber-300 shadow-sm transition-colors backdrop-blur-sm"
+        class="w-8 h-8 flex items-center justify-center rounded bg-raised/80 border border-line text-ink-muted hover:text-amber-300 hover:border-amber-700 shadow-sm transition-colors backdrop-blur-sm"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
@@ -315,7 +315,7 @@
       <button
         onclick={zoomOut}
         title="Zoom out"
-        class="w-8 h-8 flex items-center justify-center rounded bg-white/80 border border-gray-200 text-gray-500 hover:text-amber-700 hover:border-amber-300 shadow-sm transition-colors backdrop-blur-sm"
+        class="w-8 h-8 flex items-center justify-center rounded bg-raised/80 border border-line text-ink-muted hover:text-amber-300 hover:border-amber-700 shadow-sm transition-colors backdrop-blur-sm"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>
@@ -325,7 +325,7 @@
       <button
         onclick={resetView}
         title="Reset view"
-        class="w-8 h-8 flex items-center justify-center rounded bg-white/80 border border-gray-200 text-gray-500 hover:text-amber-700 hover:border-amber-300 shadow-sm transition-colors backdrop-blur-sm"
+        class="w-8 h-8 flex items-center justify-center rounded bg-raised/80 border border-line text-ink-muted hover:text-amber-300 hover:border-amber-700 shadow-sm transition-colors backdrop-blur-sm"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
@@ -337,8 +337,8 @@
         title={spinning ? 'Pause rotation' : 'Resume rotation'}
         class="w-8 h-8 flex items-center justify-center rounded border shadow-sm transition-colors backdrop-blur-sm
           {spinning
-            ? 'bg-amber-50 border-amber-300 text-amber-700'
-            : 'bg-white/80 border-gray-200 text-gray-500 hover:text-amber-700 hover:border-amber-300'}"
+            ? 'bg-raised-2 border-amber-700 text-amber-300'
+            : 'bg-raised/80 border-line text-ink-muted hover:text-amber-300 hover:border-amber-700'}"
       >
         {#if spinning}
           <!-- Pause icon -->
@@ -355,7 +355,7 @@
     </div>
 
     <!-- Controls hint -->
-    <p class="absolute bottom-2 right-3 text-xs text-gray-400 select-none pointer-events-none">
+    <p class="absolute bottom-2 right-3 text-xs text-ink-faint select-none pointer-events-none">
       Drag to rotate · Right-drag to pan · Scroll to zoom
     </p>
   {/if}

@@ -41,12 +41,12 @@ const formattedDate = post.data.date.toLocaleDateString('en-GB', {
   ogType="article"
 >
   <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-    <a href="/woodworking" data-astro-prefetch class="text-sm text-gray-400 hover:text-gray-600 transition-colors">
+    <a href="/woodworking" data-astro-prefetch class="text-sm text-ink-faint hover:text-ink transition-colors">
       ← All projects
     </a>
   </div>
 
-  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 bg-white rounded-xl shadow-md border border-gray-200 my-8 sm:my-12">
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 my-8 sm:my-12">
     <!-- Hero image -->
     <div class="rounded-lg overflow-hidden mb-8 shadow-lg">
       <Image
@@ -63,16 +63,16 @@ const formattedDate = post.data.date.toLocaleDateString('en-GB', {
 
     <!-- Header -->
     <header class="mb-8">
-      <time datetime={post.data.date.toISOString()} class="text-sm text-gray-400">
+      <time datetime={post.data.date.toISOString()} class="text-sm text-ink-faint">
         {formattedDate}
       </time>
-      <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mt-2 mb-4">
+      <h1 class="text-3xl sm:text-4xl font-bold text-ink mt-2 mb-4">
         {post.data.title}
       </h1>
       {post.data.tags.length > 0 && (
         <div class="flex flex-wrap gap-2">
           {post.data.tags.map((tag) => (
-            <span class="px-2.5 py-0.5 text-xs font-medium bg-amber-50 text-amber-700 rounded-full">
+            <span class="px-2.5 py-0.5 text-xs font-medium bg-raised-2 text-amber-300 rounded-full">
               {tag}
             </span>
           ))}
@@ -88,14 +88,14 @@ const formattedDate = post.data.date.toLocaleDateString('en-GB', {
     <!-- 3D Model -->
     {modelSrc && (
       <section class="mt-10 animate-slide-up delay-300">
-        <h2 class="text-xl font-bold text-gray-900 mb-4">3D Model</h2>
+        <h2 class="text-xl font-bold text-ink mb-4">3D Model</h2>
         <ModelViewer client:idle src={modelSrc} mtl={modelMtl} upAxis={post.data.modelUpAxis} />
       </section>
     )}
 
     <!-- Back link -->
-    <div class="mt-10 pt-6 border-t border-gray-100">
-      <a href="/woodworking" data-astro-prefetch class="text-sm text-gray-400 hover:text-gray-600 transition-colors">
+    <div class="mt-10 pt-6 border-t border-line">
+      <a href="/woodworking" data-astro-prefetch class="text-sm text-ink-faint hover:text-ink transition-colors">
         ← All projects
       </a>
     </div>

@@ -10,7 +10,7 @@ const posts = (await getCollection('woodworking'))
 
 <Layout title="Woodworking" description="Project builds, tips, and reflections from the workshop.">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-    <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-10" data-reveal="left">
+    <h1 class="text-3xl sm:text-4xl font-bold text-ink mb-10" data-reveal="left">
       Woodworking
     </h1>
 
@@ -29,8 +29,8 @@ const posts = (await getCollection('woodworking'))
       </div>
     ) : (
       <div class="text-center py-24 animate-fade-in">
-        <p class="text-2xl font-bold text-gray-300">Nothing here ... yet</p>
-        <p class="text-sm text-gray-400 mt-2">Check back soon for new projects.</p>
+        <p class="text-2xl font-bold text-ink-faint">Nothing here ... yet</p>
+        <p class="text-sm text-ink-faint mt-2">Check back soon for new projects.</p>
       </div>
     )}
   </div>
