@@ -170,6 +170,38 @@ function init() {
     { signal },
   );
 
+  // Phones: the slim bar names the current chapter and opens the aside as a panel
+  const bar = document.getElementById('journal-bar');
+  const aside = document.getElementById('journal-aside');
+  const barLabel = bar?.querySelector('[data-bar-current]');
+  const chevron = bar?.querySelector('[data-bar-chevron]');
+  const titleOf = (slug: string | null) =>
+    chapters.find((c) => slugOf(c) === slug)?.querySelector('h2')?.textContent?.trim() ?? '';
+  function setPanel(open: boolean, refocus = false) {
+    if (!bar || !aside) return;
+    aside.toggleAttribute('data-open', open);
+    bar.setAttribute('aria-expanded', String(open));
+    chevron?.classList.toggle('rotate-180', open);
+    if (!open && refocus) bar.focus();
+  }
+  bar?.addEventListener('click', () => setPanel(bar.getAttribute('aria-expanded') !== 'true'), { signal });
+  document.addEventListener(JOURNAL_CLOSE_PANEL, () => setPanel(false), { signal });
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape' && bar?.getAttribute('aria-expanded') === 'true') setPanel(false, true);
+    },
+    { signal },
+  );
+  document.addEventListener(
+    JOURNAL_STATE,
+    (e) => {
+      if (barLabel) barLabel.textContent = titleOf((e as CustomEvent<JournalState>).detail.current);
+    },
+    { signal },
+  );
+  if (barLabel) barLabel.textContent = titleOf(current);
+
   document.addEventListener(JOURNAL_GOTO, (e) => goto((e as CustomEvent<JournalGotoDetail>).detail.chapter), { signal });
   document.addEventListener(JOURNAL_READY, emit, { signal });
 }

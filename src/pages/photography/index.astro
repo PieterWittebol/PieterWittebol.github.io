@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Chapter, { type ChapterPhoto } from '../../components/Chapter.astro';
 import JournalGlobe from '../../components/JournalGlobe.svelte';
+import WhiteBall from '../../components/WhiteBall.astro';
 import { buildChapters } from '../../lib/journal';
 import { resolveCountry, type GlobeData } from '../../lib/countries';
 import globeJson from '../../data/globe.json';
@@ -55,7 +56,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
     <aside
       id="journal-aside"
-      class="lg:col-start-1 lg:row-start-2 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
+      class="lg:col-start-1 lg:row-start-2 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto max-lg:hidden max-lg:data-open:block max-lg:data-open:fixed max-lg:data-open:inset-x-0 max-lg:data-open:top-28 max-lg:data-open:bottom-0 max-lg:data-open:z-40 max-lg:data-open:overflow-y-auto max-lg:data-open:bg-surface/95 max-lg:data-open:backdrop-blur max-lg:data-open:px-6 max-lg:data-open:py-6"
       aria-label="Chapters"
     >
       <div id="globe-slot">
@@ -103,6 +104,23 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         </details>
       )}
     </aside>
+
+    {chapters.length > 0 && (
+      <button
+        id="journal-bar"
+        type="button"
+        aria-controls="journal-aside"
+        aria-expanded="false"
+        class="lg:hidden sticky top-16 z-40 -mx-4 sm:-mx-6 mb-6 flex h-12 w-[calc(100%+2rem)] sm:w-[calc(100%+3rem)] items-center gap-2.5 border-b border-line bg-surface/90 px-4 sm:px-6 text-left backdrop-blur cursor-pointer"
+      >
+        <WhiteBall id="bar-ball" class="w-6 h-6 shrink-0" />
+        <span class="text-xs uppercase tracking-[0.2em] text-ink-faint">Now in</span>
+        <span data-bar-current class="text-sm font-semibold text-ink">{chapters[0].title}</span>
+        <svg class="ml-auto w-3.5 h-3.5 text-ink-muted transition-transform duration-300" data-bar-chevron viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="2,4 6,8 10,4" />
+        </svg>
+      </button>
+    )}
 
     {chapters.length > 0 ? (
       <div id="journal" class="pswp-gallery space-y-16 lg:col-start-2 lg:row-start-1 lg:row-span-2">
