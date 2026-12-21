@@ -47,6 +47,11 @@
 }
 
 @layer base {
+  /* Reserve scrollbar space so the centred header doesn't shift on short pages */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply text-gray-900 font-sans antialiased;
     background-color: #f5f2ed;
