@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Chapter, { type ChapterPhoto } from '../../components/Chapter.astro';
+import JournalGlobe from '../../components/JournalGlobe.svelte';
 import { buildChapters } from '../../lib/journal';
 import { resolveCountry, type GlobeData } from '../../lib/countries';
 import globeJson from '../../data/globe.json';
@@ -57,7 +58,13 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
       class="lg:col-start-1 lg:row-start-2 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
       aria-label="Chapters"
     >
-      <div id="globe-slot"></div>
+      <div id="globe-slot">
+        <JournalGlobe
+          client:load
+          countries={countryChapters.map((c) => ({ slug: c.slug, name: c.title, count: c.photos.length }))}
+          initial={chapters[0]?.slug ?? null}
+        />
+      </div>
       <div class="mt-6 flex flex-wrap gap-2">
         {chapters.map((c) => (
           <button
