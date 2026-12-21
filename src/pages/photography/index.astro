@@ -154,7 +154,8 @@ for (const photo of photosWithFull) {
 
     const lightbox = new PhotoSwipeLightbox({
       gallery: '#gallery',
-      children: 'a',
+      // Resolved at click time, so filtered-out photos never enter the lightbox
+      children: '[data-entry-wrapper]:not([data-filtered-out]) a[data-pswp-width]',
       pswpModule: PhotoSwipe,
       paddingFn: () => ({ top: 0, bottom: captionHeight, left: 0, right: 0 }),
     });
@@ -268,6 +269,7 @@ for (const photo of photosWithFull) {
     }
 
     function hide(wrapper: HTMLElement) {
+      wrapper.dataset.filteredOut = '';
       const h = wrapper.offsetHeight;
       wrapper.style.overflow = 'hidden';
       wrapper.style.height = h + 'px';
@@ -285,6 +287,7 @@ for (const photo of photosWithFull) {
     }
 
     function show(wrapper: HTMLElement) {
+      delete wrapper.dataset.filteredOut;
       wrapper.style.display = '';
       wrapper.style.overflow = 'hidden';
       wrapper.style.height = '0';
