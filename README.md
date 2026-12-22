@@ -27,6 +27,9 @@ src/
 │   ├── Footer.astro      Site footer
 │   ├── Nav.svelte        Mobile hamburger menu
 │   ├── PhotoCard.astro   Photo gallery thumbnail
+│   ├── HomeHero.astro    Full-screen random photo with name and caption
+│   ├── LatestChapter.astro Home preview of the newest journal chapter
+│   ├── LatestBuild.astro  Home preview of the newest woodworking project
 │   ├── Chapter.astro     One country chapter of the photography journal
 │   ├── JournalPhoto.astro One photo in a chapter
 │   ├── JournalGlobe.svelte SVG globe drawn as the white-ball logo (d3-geo)

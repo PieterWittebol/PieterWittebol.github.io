@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Chapter } from '../lib/journal';
+import { previewPhotos } from '../lib/home';
+
+interface Props {
+  chapter: Chapter<{ title: string; image: ImageMetadata }>;
+}
+
+const { chapter } = Astro.props;
+const href = `/photography#${chapter.slug}`;
+const n = chapter.photos.length;
+const ratio = (p: { image: ImageMetadata }) => p.image.width / p.image.height;
+const [lead, ...rest] = previewPhotos(chapter);
+// Two columns whose widths make the lead exactly as tall as the stack beside it, with no
+// cropping: solve lead/a = stack·Σ(1/ratio) + gaps, with lead + stack + gap = 100%.
+const a = ratio(lead);
+const inverse = rest.reduce((sum, p) => sum + 1 / ratio(p), 0);
+const columns =
+  rest.length > 0
+    ? `minmax(0, 1fr) calc((100% - 0.75rem * ${1 + a * (rest.length - 1)}) / ${1 + a * inverse})`
+    : 'minmax(0, 1fr)';
+const tile = 'block overflow-hidden rounded-md bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
+const img = 'block h-auto w-full transition-transform duration-700 hover:scale-[1.02]';
+---
+
+<section data-home="chapter" data-reveal="up">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent-400">Latest chapter</p>
+      <h2 class="mt-1 text-3xl font-bold text-ink sm:text-4xl">{chapter.title}</h2>
+      <p class="mt-1 text-sm text-ink-muted">{chapter.span} · {n} {n === 1 ? 'photo' : 'photos'}</p>
+    </div>
+    <a href={href} class="text-amber-300 underline decoration-accent-700 underline-offset-4 hover:decoration-amber-300">Continue the journal</a>
+  </div>
+
+  <div class="grid items-start gap-3 sm:grid-cols-[var(--columns)]" style={`--columns: ${columns}`}>
+    <a
+      href={href}
+      class={tile}
+      style={rest.length > 0 ? undefined : `width: min(100%, calc(75vh * ${a})); margin-inline: auto`}
+    >
+      <Image src={lead.image} alt={lead.title} width={1600} widths={[400, 800, 1200, 1600]} sizes="(min-width: 640px) 66vw, 100vw" format="webp" quality={85} class={img} loading="lazy" decoding="async" />
+    </a>
+    {rest.length > 0 && (
+      <div class="flex gap-3 sm:flex-col">
+        {rest.map((photo) => (
+          <a href={href} class:list={[tile, 'min-w-0 basis-0 sm:basis-auto']} style={`flex-grow: ${ratio(photo)}`}>
+            <Image src={photo.image} alt={photo.title} width={800} widths={[400, 800]} sizes="(min-width: 640px) 33vw, 50vw" format="webp" quality={85} class={img} loading="lazy" decoding="async" />
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</section>

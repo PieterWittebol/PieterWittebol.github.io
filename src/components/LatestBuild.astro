@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  cover: ImageMetadata;
+}
+
+const { slug, title, description, cover } = Astro.props;
+const href = `/woodworking/${slug}`;
+---
+
+<section data-home="build" data-reveal="up" class="grid items-center gap-8 lg:grid-cols-[3fr_2fr] lg:gap-12">
+  <a href={href} aria-label={title} class="block overflow-hidden rounded-md bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+    <Image src={cover} alt="" width={1200} widths={[400, 800, 1200]} sizes="(min-width: 1024px) 660px, 100vw" format="webp" quality={85} class="block h-auto max-h-[75vh] w-full object-cover transition-transform duration-700 hover:scale-[1.02]" loading="lazy" decoding="async" />
+  </a>
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent-400">Latest build</p>
+    <h2 class="mt-1 text-3xl font-bold text-ink sm:text-4xl">{title}</h2>
+    <p class="mt-3 text-ink-muted">{description}</p>
+    <a href={href} class="mt-5 inline-block text-amber-300 underline decoration-accent-700 underline-offset-4 hover:decoration-amber-300">See the build</a>
+  </div>
+</section>

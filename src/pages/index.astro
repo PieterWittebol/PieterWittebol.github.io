@@ -3,7 +3,10 @@ import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import HomeHero, { type HeroPhoto } from '../components/HomeHero.astro';
+import LatestChapter from '../components/LatestChapter.astro';
+import LatestBuild from '../components/LatestBuild.astro';
 import { heroCaption } from '../lib/home';
+import { buildChapters } from '../lib/journal';
 
 const photos = (await getCollection('photography')).filter((e) => !e.data.draft);
 
@@ -15,8 +18,23 @@ const heroPhotos: HeroPhoto[] = await Promise.all(
       return { ...heroCaption(e.data), src: image.src, srcset: image.srcSet.attribute };
     }),
 );
+
+const chapter = buildChapters(photos.map((e) => e.data))[0];
+
+const build = (await getCollection('woodworking'))
+  .filter((e) => !e.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
 ---
 
 <Layout title="Home" description="Personal website of Pieter Wittebol — systems engineer, photographer, and woodworker.">
   <HomeHero photos={heroPhotos} />
+
+  <div class="mx-auto max-w-6xl space-y-24 px-4 py-20 sm:space-y-32 sm:px-6 sm:py-28 lg:px-8">
+    {chapter && <LatestChapter chapter={chapter} />}
+    {build && <LatestBuild slug={build.id} title={build.data.title} description={build.data.description} cover={build.data.cover} />}
+    <p data-home="about" data-reveal="up" class="text-center text-ink-muted">
+      Curious who's behind this?
+      <a href="/about" class="text-ink underline decoration-accent-700 underline-offset-4 hover:decoration-amber-300">About me</a>
+    </p>
+  </div>
 </Layout>
