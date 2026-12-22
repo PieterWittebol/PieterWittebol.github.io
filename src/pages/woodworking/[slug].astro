@@ -3,6 +3,8 @@ import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import ModelViewer from '../../components/ModelViewer.svelte';
+import Tag from '../../components/Tag.astro';
+import { coverWidth } from '../../lib/cover';
 
 export async function getStaticPaths() {
   const posts = await getCollection('woodworking', ({ data }) => !data.draft);
@@ -13,6 +15,7 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
+const { cover } = post.data;
 const { Content } = await render(post);
 
 // Resolve co-located .obj and .mtl files to their Vite asset URLs
@@ -40,64 +43,65 @@ const formattedDate = post.data.date.toLocaleDateString('en-GB', {
   description={post.data.description}
   ogType="article"
 >
-  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-    <a href="/woodworking" data-astro-prefetch class="text-sm text-ink-faint hover:text-ink transition-colors">
-      ← All projects
-    </a>
-  </div>
-
-  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 my-8 sm:my-12">
-    <!-- Hero image -->
-    <div class="rounded-lg overflow-hidden mb-8 shadow-lg">
+  <article>
+    <!-- Cover: the whole photo, on a blurred copy of itself that fills the width -->
+    <div data-project-cover class="relative overflow-hidden">
       <Image
-        src={post.data.cover}
-        alt={post.data.title}
-        width={960}
-        densities={[1.5, 2]}
+        data-backdrop
+        src={cover}
+        alt=""
+        width={64}
         format="webp"
-        quality={85}
-        class="w-full h-auto"
-        decoding="async"
+        quality={60}
+        loading="eager"
+        class="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
       />
-    </div>
-
-    <!-- Header -->
-    <header class="mb-8">
-      <time datetime={post.data.date.toISOString()} class="text-sm text-ink-faint">
-        {formattedDate}
-      </time>
-      <h1 class="text-3xl sm:text-4xl font-bold text-ink mt-2 mb-4">
-        {post.data.title}
-      </h1>
-      {post.data.tags.length > 0 && (
-        <div class="flex flex-wrap gap-2">
-          {post.data.tags.map((tag) => (
-            <span class="px-2.5 py-0.5 text-xs font-medium bg-raised-2 text-amber-300 rounded-full">
-              {tag}
-            </span>
-          ))}
+      <div class="absolute inset-0 bg-linear-to-b from-black/45 via-black/45 to-surface"></div>
+      <div class="relative px-4 py-6 sm:px-6 sm:py-8">
+        <div class="mx-auto overflow-hidden rounded-lg shadow-2xl animate-fade-in" style={`width: ${coverWidth(cover, 65)}`}>
+          <Image
+            data-cover
+            src={cover}
+            alt={post.data.title}
+            width={cover.width}
+            widths={[400, 800, 1200].filter((w) => w < cover.width).concat(cover.width)}
+            sizes={`(min-width: 640px) min(${cover.width}px, calc(65vh * ${cover.width / cover.height})), 100vw`}
+            format="webp"
+            quality={85}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="block h-auto w-full"
+          />
         </div>
-      )}
-    </header>
-
-    <!-- Content -->
-    <div class="prose max-w-none animate-slide-up delay-200">
-      <Content />
+      </div>
     </div>
 
-    <!-- 3D Model -->
+    <div class="mx-auto max-w-5xl px-4 pt-4 sm:px-6 lg:px-8">
+      <header class="mb-8">
+        <time datetime={post.data.date.toISOString()} class="text-sm text-ink-faint">{formattedDate}</time>
+        <h1 class="mt-1 text-3xl font-bold text-ink sm:text-4xl">{post.data.title}</h1>
+        {post.data.tags.length > 0 && (
+          <div data-tags class="mt-4 flex flex-wrap gap-2">
+            {post.data.tags.map((tag) => <Tag>{tag}</Tag>)}
+          </div>
+        )}
+      </header>
+
+      <div class="prose prose-lg max-w-3xl animate-slide-up delay-200">
+        <Content />
+      </div>
+    </div>
+
     {modelSrc && (
-      <section class="mt-10 animate-slide-up delay-300">
-        <h2 class="text-xl font-bold text-ink mb-4">3D Model</h2>
+      <section data-project-stage class="mx-auto mt-12 max-w-5xl px-4 animate-slide-up delay-300 sm:px-6 lg:px-8">
+        <h2 class="mb-4 text-xl font-bold text-ink">3D Model</h2>
         <ModelViewer client:idle src={modelSrc} mtl={modelMtl} upAxis={post.data.modelUpAxis} />
       </section>
     )}
 
-    <!-- Back link -->
-    <div class="mt-10 pt-6 border-t border-line">
-      <a href="/woodworking" data-astro-prefetch class="text-sm text-ink-faint hover:text-ink transition-colors">
-        ← All projects
-      </a>
+    <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+      <a href="/woodworking" data-astro-prefetch class="text-sm text-ink-muted transition-colors hover:text-amber-300">← All projects</a>
     </div>
   </article>
 </Layout>
