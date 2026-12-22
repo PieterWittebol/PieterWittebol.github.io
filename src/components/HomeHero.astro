@@ -1,0 +1,72 @@
+---
+import type { HeroCaption } from '../lib/home';
+
+export type HeroPhoto = HeroCaption & { src: string; srcset: string };
+
+interface Props {
+  photos: HeroPhoto[];
+}
+
+const { photos } = Astro.props;
+const first = photos[0];
+// The photo covers the full height, so on portrait screens it's drawn wider than the viewport
+const sizes = '(max-width: 640px) 150vw, 100vw';
+---
+
+<section id="hero" class="relative flex min-h-[calc(100dvh-4rem)] flex-col justify-end overflow-hidden bg-surface">
+  {first && (
+    <>
+      <img
+        id="hero-bg"
+        alt=""
+        sizes={sizes}
+        data-srcs={JSON.stringify(photos.map((p) => p.src))}
+        data-photos={JSON.stringify(photos)}
+        fetchpriority="high"
+        decoding="async"
+        class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700"
+      />
+      <noscript>
+        <img src={first.src} srcset={first.srcset} sizes={sizes} alt="" class="absolute inset-0 h-full w-full object-cover" />
+      </noscript>
+      <div class="absolute inset-0 bg-linear-to-t from-black/75 via-black/45 via-35% to-transparent to-65%"></div>
+    </>
+  )}
+
+  <div class="relative mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-24 pb-10 sm:px-6 sm:pb-14 lg:flex-row lg:items-end lg:justify-between lg:px-8">
+    <div>
+      <h1 class="font-display text-4xl font-bold tracking-tight text-white animate-slide-up sm:text-6xl lg:text-7xl">Pieter Wittebol</h1>
+      <p data-hero-tagline class="mt-4 text-lg text-white animate-slide-up delay-100 sm:text-xl">
+        Photography, woodworking, and the person behind them
+      </p>
+    </div>
+    {first && (
+      <a id="hero-caption" href={first.href} class="group shrink-0 text-sm text-white animate-fade-in delay-200 lg:max-w-64 lg:text-right">
+        <span data-hero-title class="block font-semibold underline decoration-white/40 underline-offset-4 transition-colors group-hover:decoration-amber-400">{first.title}</span>
+        <span data-hero-place class="mt-1 block">{first.place ?? ''}</span>
+      </a>
+    )}
+  </div>
+
+  {first && (
+    <!-- Pick the photo and its caption while the HTML is still parsing, so they always match and
+         the download starts immediately. data-astro-rerun: also after client-side navigation. -->
+    <script is:inline data-astro-rerun>
+      (() => {
+        const img = document.getElementById('hero-bg');
+        const caption = document.getElementById('hero-caption');
+        if (!img || !caption) return;
+        const photos = JSON.parse(img.dataset.photos);
+        const photo = photos[Math.floor(Math.random() * photos.length)];
+        caption.href = photo.href;
+        caption.querySelector('[data-hero-title]').textContent = photo.title;
+        caption.querySelector('[data-hero-place]').textContent = photo.place ?? '';
+        const show = () => img.classList.remove('opacity-0');
+        img.addEventListener('load', show, { once: true });
+        img.srcset = photo.srcset;
+        img.src = photo.src;
+        if (img.complete && img.naturalWidth > 0) show();
+      })();
+    </script>
+  )}
+</section>
