@@ -110,19 +110,26 @@
       const canvas = renderer.domElement;
       controls.enableZoom = false;
       canvas.style.touchAction = 'pan-y';
-      canvas.addEventListener('pointerdown', () => { controls.enableZoom = true; }, { capture: true });
+      // The browser passes on the first few pixels of a vertical swipe before it starts scrolling,
+      // so touch keeps the current tilt; otherwise scrolling past would tip the model over.
+      const lockTilt = (locked: boolean) => {
+        controls.minPolarAngle = locked ? controls.getPolarAngle() : 0;
+        controls.maxPolarAngle = locked ? controls.getPolarAngle() : Math.PI;
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        controls.enableZoom = true;
+        lockTilt(e.pointerType === 'touch');
+      }, { capture: true });
       canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') controls.enableZoom = false; });
       touch = window.matchMedia('(pointer: coarse)').matches;
 
       // Spin unless the visitor prefers less motion. Interaction pauses it, and it resumes
       // after 4 s only if the visitor hasn't switched it off.
       let wantsSpin = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let moved = false; // the visitor chose their own view, so resizing must not refit it
       const setSpin = (on: boolean) => { controls.autoRotate = on; spinning = on; };
       setSpin(wantsSpin);
       let resumeTimer: ReturnType<typeof setTimeout>;
       controls.addEventListener('start', () => {
-        moved = true;
         setSpin(false);
         clearTimeout(resumeTimer);
       });
@@ -274,16 +281,25 @@
         }
         return distance;
       };
-      const frame = () => {
-        const distance = fitDistance();
-        controls.minDistance = distance * 0.3;
-        controls.maxDistance = distance * 3;
-        camera.near = distance / 100;
-        camera.far = distance * 10;
+      let fit = 0;
+      const applyFit = () => {
+        fit = fitDistance();
+        controls.minDistance = fit * 0.3;
+        controls.maxDistance = fit * 3;
+        camera.near = fit / 100;
+        camera.far = fit * 10;
         camera.updateProjectionMatrix();
-        camera.position.copy(viewDir).multiplyScalar(distance);
-        controls.target.set(0, 0, 0);
+      };
+      const frame = () => {
+        // Without damping, update() drops whatever motion a drag left behind
+        controls.enableDamping = false;
+        lockTilt(false);
         controls.update();
+        applyFit();
+        controls.target.set(0, 0, 0);
+        camera.position.copy(viewDir).multiplyScalar(fit);
+        controls.update();
+        controls.enableDamping = true;
       };
       frame();
 
@@ -291,11 +307,9 @@
 
       // Button actions
       resetView = () => {
-        moved = false;
         frame();
       };
       const zoom = (factor: number) => {
-        moved = true;
         camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);
         controls.update();
       };
@@ -312,9 +326,12 @@
         const w = container.clientWidth;
         const h = container.clientHeight;
         camera.aspect = w / h;
-        camera.updateProjectionMatrix();
         renderer!.setSize(w, h);
-        if (!moved) frame();
+        // Keep the visitor's angle and zoom, scaled to the new shape of the stage
+        const before = fit;
+        applyFit();
+        camera.position.sub(controls.target).multiplyScalar(fit / before).add(controls.target);
+        controls.update();
       });
       resizeObserver.observe(container);
 
