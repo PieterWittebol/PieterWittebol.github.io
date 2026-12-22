@@ -29,7 +29,8 @@ const sizes = '(max-width: 640px) 150vw, 100vw';
       <noscript>
         <img src={first.src} srcset={first.srcset} sizes={sizes} alt="" class="absolute inset-0 h-full w-full object-cover" />
       </noscript>
-      <div class="absolute inset-0 bg-linear-to-t from-black/75 via-black/45 via-35% to-transparent to-65%"></div>
+      <!-- The rem minimums keep the text covered on short screens, such as a phone held sideways -->
+      <div class="absolute inset-0" style="background-image: linear-gradient(to top, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.45) max(35%, 16rem), transparent max(65%, 26rem))"></div>
     </>
   )}
 
