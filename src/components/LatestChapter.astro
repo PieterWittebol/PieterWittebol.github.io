@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import type { Chapter } from '../lib/journal';
+import { coverWidth } from '../lib/cover';
 import { previewPhotos } from '../lib/home';
 
 interface Props {
@@ -39,14 +40,14 @@ const img = 'block h-auto w-full transition-transform duration-700 hover:scale-[
     <a
       href={href}
       class={tile}
-      style={rest.length > 0 ? undefined : `width: min(100%, calc(75vh * ${a})); margin-inline: auto`}
+      style={rest.length > 0 ? undefined : `width: ${coverWidth(lead.image, 75)}; margin-inline: auto`}
     >
       <Image src={lead.image} alt={lead.title} width={1600} widths={[400, 800, 1200, 1600]} sizes="(min-width: 640px) 66vw, 100vw" format="webp" quality={85} class={img} loading="lazy" decoding="async" />
     </a>
     {rest.length > 0 && (
       <div class="flex gap-3 sm:flex-col">
         {rest.map((photo) => (
-          <a href={href} class:list={[tile, 'min-w-0 basis-0 sm:basis-auto']} style={`flex-grow: ${ratio(photo)}`}>
+          <a href={href} class:list={[tile, 'min-w-0 basis-0 sm:basis-auto']} style={`flex-grow: ${100 * ratio(photo)}`}>
             <Image src={photo.image} alt={photo.title} width={800} widths={[400, 800]} sizes="(min-width: 640px) 33vw, 50vw" format="webp" quality={85} class={img} loading="lazy" decoding="async" />
           </a>
         ))}
