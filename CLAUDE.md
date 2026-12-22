@@ -36,7 +36,8 @@ Key components:
 - `JournalGlobe.svelte` — the Photography globe: an SVG globe (d3-geo orthographic) drawn as the logo's white ball. Server-rendered already turned to the first chapter, hydrated with `client:load`. It talks to `src/scripts/journal.ts` only through `journal:*` document events (contract in `src/lib/journal.ts`)
 - `Chapter.astro` / `JournalPhoto.astro` — one country chapter of the Photography travel journal, and one photo in it (justified rows, no cropping)
 - `WhiteBall.astro` — the white-ball logo drawing; its gradient comes from `src/lib/white-ball.ts`, which the globe shares
-- `ModelViewer.svelte` — 3D model viewer for woodworking projects
+- `ModelViewer.svelte` — 3D model viewer for woodworking projects. It must not trap page scrolling: the wheel zooms only after a click in the viewer, and `touch-action` stays `pan-y`
+- `Tag.astro` — the pill used for woodworking tags and About skills
 - `Nav.svelte` — mobile hamburger navigation
 
 ### Styling
