@@ -6,7 +6,8 @@
   let container: HTMLDivElement;
   let loading = $state(true);
   let error = $state<string | null>(null);
-  let spinning = $state(true); // auto-rotate state exposed to UI
+  let spinning = $state(false); // auto-rotate state exposed to UI
+  let touch = $state(false); // coarse pointer: different controls hint
 
   let animationId: number;
   let renderer: import('three').WebGLRenderer | null = null;
@@ -18,7 +19,7 @@
   let resetView = () => {};
   let zoomIn = () => {};
   let zoomOut = () => {};
-  let toggleSpin = () => { spinning = !spinning; };
+  let toggleSpin = () => {};
 
   // Stops the initial wait-for-size observer if we're destroyed before layout settles
   let stopSizeWait: (() => void) | null = null;
@@ -73,27 +74,17 @@
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.6;
+      renderer.toneMapping = THREE.NeutralToneMapping; // keeps the wood's own colour
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       container.appendChild(renderer.domElement);
 
       // IBL: RoomEnvironment gives physically-correct ambient reflections on all materials
       const pmremGenerator = new THREE.PMREMGenerator(renderer);
       scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.38; // only a soft fill; the key light does the shaping
       pmremGenerator.dispose();
-
-      // Lighting — reduced intensities since IBL now contributes ambient light
-      const ambientLight = new THREE.AmbientLight(0xfef3c7, 0.4); // amber-100
-      scene.add(ambientLight);
-
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
-      keyLight.position.set(5, 10, 7.5);
-      scene.add(keyLight);
-
-      const fillLight = new THREE.DirectionalLight(0xfde68a, 0.5); // amber-200
-      fillLight.position.set(-5, 2, -5);
-      scene.add(fillLight);
 
       // OrbitControls
       const controls = new OrbitControls(camera, renderer.domElement);
@@ -112,21 +103,32 @@
         ONE: THREE.TOUCH.ROTATE,
         TWO: THREE.TOUCH.DOLLY_PAN,
       };
-      controls.autoRotate = true;
       controls.autoRotateSpeed = 1.2;
 
-      // Pause auto-rotate on interaction; resume after 4 s of inactivity
+      // Don't trap the page: the wheel zooms only after a click in the viewer, until the
+      // mouse leaves, and a vertical swipe scrolls the page (OrbitControls sets 'none').
+      const canvas = renderer.domElement;
+      controls.enableZoom = false;
+      canvas.style.touchAction = 'pan-y';
+      canvas.addEventListener('pointerdown', () => { controls.enableZoom = true; }, { capture: true });
+      canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') controls.enableZoom = false; });
+      touch = window.matchMedia('(pointer: coarse)').matches;
+
+      // Spin unless the visitor prefers less motion. Interaction pauses it, and it resumes
+      // after 4 s only if the visitor hasn't switched it off.
+      let wantsSpin = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let moved = false; // the visitor chose their own view, so resizing must not refit it
+      const setSpin = (on: boolean) => { controls.autoRotate = on; spinning = on; };
+      setSpin(wantsSpin);
       let resumeTimer: ReturnType<typeof setTimeout>;
       controls.addEventListener('start', () => {
-        controls.autoRotate = false;
-        spinning = false;
+        moved = true;
+        setSpin(false);
         clearTimeout(resumeTimer);
       });
       controls.addEventListener('end', () => {
-        resumeTimer = setTimeout(() => {
-          controls.autoRotate = true;
-          spinning = true;
-        }, 4000);
+        clearTimeout(resumeTimer);
+        if (wantsSpin) resumeTimer = setTimeout(() => setSpin(true), 4000);
       });
 
       // Load MTL if a URL was provided alongside the OBJ
@@ -180,7 +182,6 @@
       const box = new THREE.Box3().setFromObject(object);
       const center = box.getCenter(new THREE.Vector3());
       const size = box.getSize(new THREE.Vector3());
-      const maxDim = Math.max(size.x, size.y, size.z);
 
       object.position.sub(center);
       // Upgrade all materials to MeshPhysicalMaterial with clearcoat (varnish/lacquer effect)
@@ -201,44 +202,108 @@
           });
         });
         mesh.material = upgraded.length === 1 ? upgraded[0] : upgraded;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
         prev.forEach((m: import('three').Material) => m.dispose());
       });
       scene.add(object);
 
-      const fov = camera.fov * (Math.PI / 180);
-      const dist = (maxDim / 2) / Math.tan(fov / 2) * 2.2;
-      const initialPos = new THREE.Vector3(dist * 0.6, dist * 0.35, dist * 0.8);
-      camera.position.copy(initialPos);
-      camera.near = dist / 100;
-      camera.far = dist * 100;
-      camera.lookAt(0, 0, 0);
-      camera.updateProjectionMatrix();
+      const radius = size.length() / 2;
 
-      controls.minDistance = dist * 0.3;
-      controls.maxDistance = dist * 6;
-      controls.update();
+      // Warm key light with a shadow, and a dim cool rim to lift the far edges off the background
+      const keyLight = new THREE.DirectionalLight(0xffe6bf, 3.3);
+      keyLight.position.set(-radius * 0.8, radius * 2.2, radius * 1.8);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.radius = 5;
+      keyLight.shadow.normalBias = radius * 0.004;
+      const shadowCam = keyLight.shadow.camera;
+      shadowCam.left = shadowCam.bottom = -radius * 1.6;
+      shadowCam.right = shadowCam.top = radius * 1.6;
+      shadowCam.near = radius * 0.5;
+      shadowCam.far = radius * 7;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xa9bcd6, 0.3);
+      rimLight.position.set(-radius * 2, radius, -radius * 2);
+      scene.add(rimLight);
+
+      // A pool of light on the floor, fading into the page, with the shadow on top of it
+      const glow = document.createElement('canvas');
+      glow.width = glow.height = 256;
+      const ctx = glow.getContext('2d')!;
+      const pool = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+      pool.addColorStop(0, 'rgba(74, 62, 54, 1)');
+      pool.addColorStop(0.45, 'rgba(40, 34, 31, 0.9)'); // raised-2
+      pool.addColorStop(1, 'rgba(20, 17, 15, 0)'); // surface
+      ctx.fillStyle = pool;
+      ctx.fillRect(0, 0, 256, 256);
+      const glowMap = new THREE.CanvasTexture(glow);
+      glowMap.colorSpace = THREE.SRGBColorSpace;
+      const disc = new THREE.CircleGeometry(radius * 1.9, 64);
+      const floor = new THREE.Mesh(disc, new THREE.MeshBasicMaterial({ map: glowMap, transparent: true, depthWrite: false, toneMapped: false }));
+      const shadow = new THREE.Mesh(disc, new THREE.ShadowMaterial({ opacity: 0.6, depthWrite: false }));
+      shadow.receiveShadow = true;
+      floor.renderOrder = -2;
+      shadow.renderOrder = -1;
+      for (const plane of [floor, shadow]) {
+        plane.rotation.x = -Math.PI / 2;
+        plane.position.y = -size.y / 2 - radius * 0.002;
+        scene.add(plane);
+      }
+
+      // Nothing in the scene moves, only the camera, so one shadow render is enough
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
+
+      // Closest distance at which the model stays in frame through a full turn: a turn sweeps
+      // a cylinder, so every point on its two rims has to fit both fields of view.
+      const viewDir = new THREE.Vector3(0.6, 0.35, 0.8).normalize();
+      const fitDistance = () => {
+        const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.88;
+        const tanH = tanV * camera.aspect;
+        const right = new THREE.Vector3().crossVectors(camera.up, viewDir).normalize();
+        const up = new THREE.Vector3().crossVectors(viewDir, right);
+        const sweep = Math.hypot(size.x, size.z) / 2;
+        let distance = 0;
+        for (let i = 0; i < 64; i++) {
+          const angle = (i / 32) * Math.PI;
+          const rim = new THREE.Vector3(Math.cos(angle) * sweep, ((i % 2) - 0.5) * size.y, Math.sin(angle) * sweep);
+          const depth = rim.dot(viewDir);
+          distance = Math.max(distance, depth + Math.abs(rim.dot(right)) / tanH, depth + Math.abs(rim.dot(up)) / tanV);
+        }
+        return distance;
+      };
+      const frame = () => {
+        const distance = fitDistance();
+        controls.minDistance = distance * 0.3;
+        controls.maxDistance = distance * 3;
+        camera.near = distance / 100;
+        camera.far = distance * 10;
+        camera.updateProjectionMatrix();
+        camera.position.copy(viewDir).multiplyScalar(distance);
+        controls.target.set(0, 0, 0);
+        controls.update();
+      };
+      frame();
 
       loading = false;
 
       // Button actions
       resetView = () => {
-        camera.position.copy(initialPos);
-        controls.target.set(0, 0, 0);
+        moved = false;
+        frame();
+      };
+      const zoom = (factor: number) => {
+        moved = true;
+        camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);
         controls.update();
       };
-      zoomIn = () => {
-        const dir = camera.position.clone().normalize();
-        camera.position.addScaledVector(dir, -dist * 0.15);
-        controls.update();
-      };
-      zoomOut = () => {
-        const dir = camera.position.clone().normalize();
-        camera.position.addScaledVector(dir, dist * 0.15);
-        controls.update();
-      };
+      zoomIn = () => zoom(0.8);
+      zoomOut = () => zoom(1.25);
       toggleSpin = () => {
-        spinning = !spinning;
-        controls.autoRotate = spinning;
+        wantsSpin = !spinning;
+        setSpin(wantsSpin);
         clearTimeout(resumeTimer);
       };
 
@@ -249,6 +314,7 @@
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer!.setSize(w, h);
+        if (!moved) frame();
       });
       resizeObserver.observe(container);
 
@@ -279,7 +345,7 @@
   });
 </script>
 
-<div class="relative w-full aspect-video rounded-lg overflow-hidden border border-line shadow-md">
+<div class="relative w-full aspect-square sm:aspect-video rounded-lg overflow-hidden border border-line shadow-md">
   <!-- Three.js mounts its canvas here -->
   <div bind:this={container} class="w-full h-full"></div>
 
@@ -305,6 +371,7 @@
       <button
         onclick={zoomIn}
         title="Zoom in"
+        aria-label="Zoom in"
         class="w-8 h-8 flex items-center justify-center rounded bg-raised/80 border border-line text-ink-muted hover:text-amber-300 hover:border-amber-700 shadow-sm transition-colors backdrop-blur-sm"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -315,6 +382,7 @@
       <button
         onclick={zoomOut}
         title="Zoom out"
+        aria-label="Zoom out"
         class="w-8 h-8 flex items-center justify-center rounded bg-raised/80 border border-line text-ink-muted hover:text-amber-300 hover:border-amber-700 shadow-sm transition-colors backdrop-blur-sm"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -325,6 +393,7 @@
       <button
         onclick={resetView}
         title="Reset view"
+        aria-label="Reset view"
         class="w-8 h-8 flex items-center justify-center rounded bg-raised/80 border border-line text-ink-muted hover:text-amber-300 hover:border-amber-700 shadow-sm transition-colors backdrop-blur-sm"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -335,6 +404,7 @@
       <button
         onclick={toggleSpin}
         title={spinning ? 'Pause rotation' : 'Resume rotation'}
+        aria-label={spinning ? 'Pause rotation' : 'Resume rotation'}
         class="w-8 h-8 flex items-center justify-center rounded border shadow-sm transition-colors backdrop-blur-sm
           {spinning
             ? 'bg-raised-2 border-amber-700 text-amber-300'
@@ -355,8 +425,8 @@
     </div>
 
     <!-- Controls hint -->
-    <p class="absolute bottom-2 right-3 text-xs text-ink-faint select-none pointer-events-none">
-      Drag to rotate · Right-drag to pan · Scroll to zoom
+    <p data-viewer-hint class="absolute bottom-2 right-3 text-xs text-ink-faint select-none pointer-events-none">
+      {touch ? 'Swipe sideways to rotate · Pinch to zoom' : 'Drag to rotate · Click, then scroll to zoom'}
     </p>
   {/if}
 </div>
